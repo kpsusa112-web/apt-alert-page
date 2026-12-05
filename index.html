@@ -10,14 +10,25 @@
 @media (prefers-color-scheme:dark){:root{--bg:#111316;--card:#1b1e23;--ink:#eceef1;--sub:#9aa3ae;--line:#2a2f36;--chip:#252a31;}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+header{background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line);max-width:760px;margin:0 auto}
 h1{font-size:19px;margin:0 0 2px}
 .meta{color:var(--sub);font-size:13px}
-.controls{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:10px}
-.controls select,.controls input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0;width:100%}
-.controls input{grid-column:1/-1}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.controls .toggle{grid-column:1/-1}
+.controls select,.controls input[type=search]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0;width:100%}
+.controls input[type=search]{grid-column:1/-1}
 .toggle{display:flex;align-items:center;gap:6px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--chip);cursor:pointer;user-select:none;white-space:nowrap}
 .toggle input{margin:0;accent-color:var(--new)}
+.morebtn{grid-column:1/-1;font:inherit;font-size:14px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.panel{display:none;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.panel.open{display:grid}
+.panel label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+.panel .wide{grid-column:1/-1}
+.panel .row{display:flex;gap:8px;align-items:center}
+.panel .reset{grid-column:1/-1;font:inherit;font-size:14px;padding:8px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px}
+.chips span b{color:var(--new)}
 main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
 .count{color:var(--sub);font-size:13px;margin:4px 2px 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
@@ -47,7 +58,21 @@ footer{color:var(--sub);font-size:12px;text-align:center;padding:0 16px 30px}
       <option value="area">면적 넓은순</option>
     </select>
     <input id="q" type="search" placeholder="단지명·동 검색">
+    <button class="morebtn" id="more" type="button">⚙️ 상세 필터 <span id="activeN"></span> ▾</button>
+    <div class="panel" id="panel">
+      <label class="f">최저 가격<select id="pMin"><option value="0">제한 없음</option><option value="10000">1억 이상</option><option value="15000">1.5억 이상</option><option value="20000">2억 이상</option><option value="25000">2.5억 이상</option></select></label>
+      <label class="f">최고 가격<select id="pMax"><option value="99999">3억 미만 (전체)</option><option value="25000">2.5억 이하</option><option value="20000">2억 이하</option><option value="15000">1.5억 이하</option><option value="10000">1억 이하</option></select></label>
+      <label class="f">최소 전용면적<select id="aMin"><option value="0">제한 없음</option><option value="30">30㎡ (9평) 이상</option><option value="40">40㎡ (12평) 이상</option><option value="50">50㎡ (15평) 이상</option><option value="59">59㎡ (18평) 이상</option><option value="70">70㎡ (21평) 이상</option></select></label>
+      <label class="f">최대 전용면적<select id="aMax"><option value="999">84㎡ 이하 (전체)</option><option value="74">74㎡ 이하</option><option value="60">60㎡ 이하</option><option value="50">50㎡ 이하</option><option value="40">40㎡ 이하</option></select></label>
+      <label class="f">통근 시간<select id="cMax"><option value="999">90분 이내 (전체)</option><option value="80">80분 이내</option><option value="70">70분 이내</option><option value="60">60분 이내</option><option value="50">50분 이내</option></select></label>
+      <label class="f">통근 시간 기준<select id="cReal"><option value="0">실측 + 추정</option><option value="1">실측만</option></select></label>
+      <label class="f">준공 연도<select id="bMin"><option value="0">제한 없음</option><option value="1990">1990년 이후</option><option value="2000">2000년 이후</option><option value="2005">2005년 이후</option><option value="2010">2010년 이후</option></select></label>
+      <label class="f">층<select id="fl"><option value="0">전체</option><option value="2">1층 제외</option><option value="3">3층 이상</option><option value="5">5층 이상</option></select></label>
+      <label class="f wide">거래일<select id="days"><option value="999">최근 3개월 (전체)</option><option value="30">최근 1개월</option><option value="14">최근 2주</option><option value="7">최근 1주</option></select></label>
+      <button class="reset" id="reset" type="button">필터 초기화</button>
+    </div>
   </div>
+  <div class="chips" id="chips"></div>
 </header>
 <main>
   <div class="count" id="count"></div>
@@ -60,9 +85,24 @@ const TODAY = "2026-12-05";
 const $ = (id) => document.getElementById(id);
 const eok = (v) => { const e = Math.floor(v / 10000), m = v % 10000; return (e ? e + '억' : '') + (m ? ' ' + m.toLocaleString() + '만' : '') || '0'; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEL = ['region', 'sort', 'pMin', 'pMax', 'aMin', 'aMax', 'cMax', 'cReal', 'bMin', 'fl', 'days'];
+const ADV = ['pMin', 'pMax', 'aMin', 'aMax', 'cMax', 'cReal', 'bMin', 'fl', 'days'];
+const DEF = {}; SEL.forEach((id) => { DEF[id] = $(id).options[0].value; });
+const store = { get() { try { return JSON.parse(localStorage.getItem('aptFilters') || '{}'); } catch (e) { return {}; } },
+  set(v) { try { localStorage.setItem('aptFilters', JSON.stringify(v)); } catch (e) {} } };
+(function restore() { const s = store.get(); SEL.forEach((id) => { if (s[id] != null && [...$(id).options].some((o) => o.value === s[id])) $(id).value = s[id]; }); })();
+const label = (id) => $(id).options[$(id).selectedIndex].text;
+const cutoff = (n) => { const d = new Date(TODAY); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
 function render() {
-  const onlyNew = $('onlyNew').checked, region = $('region').value, q = $('q').value.trim(), sort = $('sort').value;
-  let rows = ROWS.filter((x) => (!onlyNew || x.s === TODAY) && (!region || x.r === region) && (!q || (x.n + ' ' + x.u + ' ' + x.r).includes(q)));
+  const v = {}; SEL.forEach((id) => { v[id] = $(id).value; }); store.set(v);
+  const onlyNew = $('onlyNew').checked, region = v.region, q = $('q').value.trim(), sort = v.sort;
+  const pMin = +v.pMin, pMax = +v.pMax, aMin = +v.aMin, aMax = +v.aMax, cMax = +v.cMax, cReal = v.cReal === '1', bMin = +v.bMin, fl = +v.fl, dFrom = +v.days < 999 ? cutoff(+v.days) : '';
+  let rows = ROWS.filter((x) => (!onlyNew || x.s === TODAY) && (!region || x.r === region) && (!q || (x.n + ' ' + x.u + ' ' + x.r).includes(q))
+    && x.p >= pMin && x.p <= pMax && x.a >= aMin && x.a <= aMax && x.c <= cMax && (!cReal || !x.e)
+    && (+x.b || 0) >= bMin && (+x.f || 0) >= fl && (!dFrom || x.d >= dFrom));
+  const active = ADV.filter((id) => v[id] !== DEF[id]);
+  $('activeN').textContent = active.length ? '(' + active.length + '개 적용)' : '';
+  $('chips').innerHTML = active.map((id) => '<span><b>●</b> ' + esc(label(id)) + '</span>').join('');
   const cmp = { date: (a, b) => b.d.localeCompare(a.d) || a.p - b.p, price: (a, b) => a.p - b.p, commute: (a, b) => a.c - b.c || a.p - b.p, area: (a, b) => b.a - a.a || a.p - b.p }[sort];
   rows.sort(cmp);
   $('count').textContent = rows.length + '건';
@@ -76,7 +116,9 @@ function render() {
       + '<a class="btn" href="' + url + '" target="_blank" rel="noopener">네이버 부동산에서 보기</a></div>';
   }).join('') + (rows.length > 400 ? '<div class="empty">상위 400건만 표시 중 · 지역이나 검색어로 좁혀보세요</div>' : '');
 }
-['onlyNew', 'region', 'sort'].forEach((id) => $(id).addEventListener('change', render));
+['onlyNew', ...SEL].forEach((id) => $(id).addEventListener('change', render));
+$('more').addEventListener('click', () => $('panel').classList.toggle('open'));
+$('reset').addEventListener('click', () => { ADV.forEach((id) => { $(id).value = DEF[id]; }); render(); });
 $('q').addEventListener('input', render);
 render();
 </script>
